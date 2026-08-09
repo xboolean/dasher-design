@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Dasher — mobile web app</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #eef0f6; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  * { box-sizing: border-box; }
+  button { font-family: inherit; }
+</style>
+</head>
+<body style="font-family: Plus Jakarta Sans">
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="dasher-tokens.jsx"></script>
+<script type="text/babel" src="dasher-penguin.jsx"></script>
+<script type="text/babel" src="dasher-components.jsx"></script>
+<script src="image-slot.js"></script>
+<script type="text/babel" src="screens-stories.jsx"></script>
+<script type="text/babel" src="screens-style.jsx"></script>
+<script type="text/babel" src="screens-home.jsx"></script>
+<script type="text/babel" src="screens-registration.jsx"></script>
+<script type="text/babel" src="screens-calculator.jsx"></script>
+<script type="text/babel" src="screens-tariffs.jsx"></script>
+<script type="text/babel" src="screens-recipients.jsx"></script>
+<script type="text/babel" src="screens-parser.jsx"></script>
+<script type="text/babel" src="screens-parser-errors.jsx"></script>
+<script type="text/babel" src="screens-tracking.jsx"></script>
+<script type="text/babel" src="screens-transport.jsx"></script>
+<script type="text/babel" src="screens-item.jsx"></script>
+<script type="text/babel" src="screens-parcel-payment.jsx"></script>
+<script type="text/babel" src="screens-profile.jsx"></script>
+<script type="text/babel" src="screens-payment.jsx"></script>
+
+<script type="text/babel" data-presets="react">
+// ── Token engine: tweaks recompute window.dasherTokens, then App re-renders ──
+const BASE_TOKENS = { ...window.dasherTokens };
+const BASE_PALETTE = ['#1d3da8', '#2563eb', '#38bdf8'];
+const BRAND_KEYS = ['blue700','blue600','blue500','blue400','blue300','blue100','blue50','cyan','heroGradient','heroGradientSoft','resultGradient'];
+
+// Curated brand palettes — each is [deep, primary, bright]; the full ramp is derived.
+const PALETTES = [
+  ['#1d3da8', '#2563eb', '#38bdf8'],  // Royal → cyan (signature)
+  ['#9d174d', '#f43f5e', '#fb923c'],  // Sunset — crimson → coral → amber
+  ['#065f46', '#10b981', '#84cc16'],  // Forest — emerald → green → lime
+  ['#5b21b6', '#7c3aed', '#c084fc'],  // Grape — violet → purple → lilac
+];
+
+const FONTS = {
+  jakarta: '"Plus Jakarta Sans", system-ui, sans-serif',
+  grotesk: '"Space Grotesk", system-ui, sans-serif',
+  rounded: '"Baloo 2", system-ui, sans-serif',
+};
+const FONT_HREF = {
+  grotesk: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap',
+  rounded: 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap',
+};
+function ensureFont(key) {
+  const href = FONT_HREF[key];
+  if (!href || document.querySelector(`link[data-twkfont="${key}"]`)) return;
+  const l = document.createElement('link');
+  l.rel = 'stylesheet'; l.href = href; l.setAttribute('data-twkfont', key);
+  document.head.appendChild(l);
+}
+
+// hex math
+const _rgb = (h) => { h = h.replace('#',''); return [0,2,4].map(i => parseInt(h.slice(i,i+2),16)); };
+const _hex = (a) => '#' + a.map(x => Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('');
+const mix = (a,b,t) => { const A=_rgb(a), B=_rgb(b); return _hex([0,1,2].map(i => A[i]+(B[i]-A[i])*t)); };
+const lighten = (h,amt) => mix(h,'#ffffff',amt);
+const rgba = (h,a) => { const [r,g,b]=_rgb(h); return `rgba(${r}, ${g}, ${b}, ${a})`; };
+
+function deriveColors(pal) {
+  const isDefault = pal[0]===BASE_PALETTE[0] && pal[1]===BASE_PALETTE[1] && pal[2]===BASE_PALETTE[2];
+  if (isDefault) return Object.fromEntries(BRAND_KEYS.map(k => [k, BASE_TOKENS[k]]));
+  const [d, m, b] = pal;
+  const blue600 = mix(d,m,0.5), blue400 = mix(m,b,0.35), blue300 = mix(m,b,0.62);
+  return {
+    blue700: d, blue600, blue500: m, blue400, blue300,
+    blue100: lighten(m,0.82), blue50: lighten(m,0.93), cyan: b,
+    heroGradient:     `linear-gradient(155deg, ${d} 0%, ${blue600} 38%, ${mix(m,b,0.5)} 70%, ${b} 100%)`,
+    heroGradientSoft: `linear-gradient(160deg, ${blue600} 0%, ${blue400} 50%, ${lighten(b,0.12)} 100%)`,
+    resultGradient:   `linear-gradient(135deg, ${d} 0%, ${m} 50%, ${b} 100%)`,
+  };
+}
+
+const NEUTRAL_SHADOWS = {
+  flat: {
+    shadowSoft:  '0 1px 2px rgba(15,31,71,0.05)',
+    shadowFloat: '0 2px 6px -3px rgba(15,31,71,0.12)',
+    shadowCard:  '0 1px 3px rgba(15,31,71,0.06), 0 0 0 1px rgba(15,31,71,0.045)',
+  },
+  soft: {
+    shadowSoft: BASE_TOKENS.shadowSoft, shadowFloat: BASE_TOKENS.shadowFloat, shadowCard: BASE_TOKENS.shadowCard,
+  },
+  lifted: {
+    shadowSoft:  '0 10px 26px -8px rgba(15,31,71,0.16), 0 3px 8px -3px rgba(15,31,71,0.10)',
+    shadowFloat: '0 22px 48px -14px rgba(15,31,71,0.26), 0 6px 16px -6px rgba(15,31,71,0.12)',
+    shadowCard:  '0 18px 40px -14px rgba(15,31,71,0.22), 0 5px 14px -5px rgba(15,31,71,0.10)',
+  },
+};
+const DEPTH_MULT = { flat: 0.5, soft: 1, lifted: 1.55 };
+function brandShadows(m, k) {
+  return {
+    shadowHero:   `0 ${Math.round(22*k)}px ${Math.round(48*k)}px -16px ${rgba(m,0.45)}`,
+    shadowResult: `0 ${Math.round(24*k)}px ${Math.round(56*k)}px -18px ${rgba(m,0.55)}, 0 0 0 1px rgba(255,255,255,0.06) inset`,
+    shadowBtn:    `0 ${Math.round(14*k)}px ${Math.round(28*k)}px -12px ${rgba(m,0.62)}, 0 2px 6px -2px ${rgba(m,0.3)}, inset 0 1px 0 rgba(255,255,255,0.25)`,
+  };
+}
+
+function applyTokens(tw) {
+  ensureFont(tw.type);
+  window.dasherTokens = {
+    ...BASE_TOKENS,
+    ...deriveColors(tw.palette),
+    font: FONTS[tw.type] || BASE_TOKENS.font,
+    ...NEUTRAL_SHADOWS[tw.depth],
+    ...brandShadows(tw.palette[1], DEPTH_MULT[tw.depth]),
+  };
+}
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "palette": [
+    "#1d3da8",
+    "#2563eb",
+    "#38bdf8"
+  ],
+  "type": "jakarta",
+  "depth": "flat"
+}/*EDITMODE-END*/;
+
+function App() {
+  const [tw, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  applyTokens(tw); // recompute brand tokens synchronously before children render
+  return (
+    <React.Fragment>
+    <DesignCanvas title="Dasher — mobile web app" subtitle="Parcel forwarding · China → Russia · 5 core screens">
+
+      <DCSection id="home" title="Главная" subtitle="Home dashboard — stories tray (segmented icons) + quick actions, live parcel, delivery + warehouse address, support.">
+        <DCArtboard id="home-1" label="Главная · дашборд" width={390} height={844}>
+          <ScreenHome/>
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="style" title="Style reference" subtitle="Color tokens, type scale, core components.">
+        <DCArtboard id="style-ref" label="Design system" width={1080} height={1240}>
+          <StyleReference/>
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="reg" title="Регистрация и вход" subtitle="Sign-up · login · полный сброс пароля (email → код → новый пароль → готово).">
+        <DCArtboard id="reg-1" label="Регистрация · базовая" width={390} height={844}>
+          <ScreenRegistration/>
+        </DCArtboard>
+        <DCArtboard id="login-1" label="Вход · email + пароль" width={390} height={844}>
+          <ScreenLogin/>
+        </DCArtboard>
+        <DCArtboard id="reset-a" label="Сброс · A · запрос email" width={390} height={844}>
+          <ScreenForgotPassword/>
+        </DCArtboard>
+        <DCArtboard id="reset-b" label="Сброс · B · код из письма" width={390} height={844}>
+          <ScreenResetCode/>
+        </DCArtboard>
+        <DCArtboard id="reset-c" label="Сброс · C · новый пароль" width={390} height={844}>
+          <ScreenResetNew/>
+        </DCArtboard>
+        <DCArtboard id="reset-d" label="Сброс · D · готово" width={390} height={844}>
+          <ScreenResetDone/>
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="calc" title="Калькулятор доставки" subtitle="Pick goods + quantity → honest live estimate. The pitch: this IS the final price, no surprise fees at pickup.">
+        <DCArtboard id="calc-simple" label="Калькулятор · товары + количество" width={390} height={844}>
+          <ScreenCalculatorSimple/>
+        </DCArtboard>
+        <DCArtboard id="calc-city" label="Выбор города доставки" width={390} height={844}>
+          <ScreenCalculatorCityPicker/>
+        </DCArtboard>
+        <DCArtboard id="calc-tariffs" label="Тарифы · модель цены" width={390} height={844}>
+          <ScreenTariffs/>
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="recip" title="Получатель" subtitle="Empty → form → saved list. Full ФИО + address + passport.">
+        <DCArtboard id="recip-empty" label="A · Пустое состояние" width={390} height={844}>
+          <ScreenRecipientEmpty/>
+        </DCArtboard>
+        <DCArtboard id="recip-form" label="B · Форма нового получателя" width={390} height={844}>
+          <ScreenRecipientForm/>
+        </DCArtboard>
+        <DCArtboard id="recip-list" label="C · Сохранённые получатели" width={390} height={844}>
+          <ScreenRecipientList/>
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="parser" title="AI распознавание товара" subtitle="Upload Poizon screenshot → AI parses → editable customs declaration.">
+        <DCArtboard id="p-empty"  label="A · Загрузка"          width={390} height={844}>
+          <ScreenParserEmpty/>
+        </DCArtboard>
+        <DCArtboard id="p-parse"  label="B · Распознавание"     width={390} height={844}>
+          <ScreenParserParsing/>
+        </DCArtboard>
+        <DCArtboard id="p-parsed" label="C · Поля заполнены"    width={390} height={844}>
+          <ScreenParserParsed/>
+        </DCArtboard>
+        <DCArtboard id="p-conf"   label="D · Подтверждение"     width={390} height={844}>
+          <ScreenParserConfirm/>
+        </DCArtboard>
+        <DCArtboard id="p-low"    label="E · Низкая уверенность · проверка" width={390} height={844}>
+          <ScreenParserLowConfidence/>
+        </DCArtboard>
+        <DCArtboard id="p-err"    label="F · Не распознано · ошибка" width={390} height={844}>
+          <ScreenParserError/>
+        </DCArtboard>
+        <DCArtboard id="p-manual" label="G · Ручное заполнение"  width={390} height={844}>
+          <ScreenParserManual/>
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="track" title="Отслеживание" subtitle="List · detail · combine multiple items into one parcel · empty state.">
+        <DCArtboard id="t-empty"  label="A · Пустое (адрес склада)" width={390} height={844}>
+          <ScreenTrackingEmpty/>
+        </DCArtboard>
+        <DCArtboard id="t-list"   label="B · Список + приглашение объединить" width={390} height={844}>
+          <ScreenTrackingList/>
+        </DCArtboard>
+        <DCArtboard id="t-combine-sel" label="C · Объединение · выбор" width={390} height={844}>
+          <ScreenTrackingCombineSelect/>
+        </DCArtboard>
+        <DCArtboard id="t-combine-sum" label="D · Объединение · сводка" width={390} height={844}>
+          <ScreenTrackingCombineSummary/>
+        </DCArtboard>
+        <DCArtboard id="t-transport" label="D2 · Способ доставки · самолёт" width={390} height={844}>
+          <ScreenTransportSelect defaultMode="plane"/>
+        </DCArtboard>
+        <DCArtboard id="t-transport-train" label="D2 · Способ доставки · поезд" width={390} height={844}>
+          <ScreenTransportSelect defaultMode="train"/>
+        </DCArtboard>
+        <DCArtboard id="t-detail" label="E · Детали + таймлайн (1 товар)"     width={390} height={844}>
+          <ScreenTrackingDetail/>
+        </DCArtboard>
+        <DCArtboard id="t-detail-multi" label="F · Детали посылки · отправлена" width={390} height={844}>
+          <ScreenParcelDetailMulti status="shipped"/>
+        </DCArtboard>
+        <DCArtboard id="t-detail-picking" label="F1 · Посылка · сборка (picking)" width={390} height={844}>
+          <ScreenParcelDetailMulti status="picking"/>
+        </DCArtboard>
+        <DCArtboard id="t-detail-pay" label="F2 · Посылка · ждёт оплаты (picked)" width={390} height={844}>
+          <ScreenParcelDetailMulti status="require_payment"/>
+        </DCArtboard>
+        <DCArtboard id="t-pay" label="H · Оплата доставки" width={390} height={844}>
+          <ScreenParcelPayment/>
+        </DCArtboard>
+        <DCArtboard id="t-pay-low" label="H2 · Оплата · недостаточно средств" width={390} height={844}>
+          <ScreenParcelPayment balance={1850}/>
+        </DCArtboard>
+        <DCArtboard id="t-item" label="G · Деталь товара" width={390} height={844}>
+          <ScreenItemDetail/>
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="profile" title="Профиль" subtitle="Balance + top-up · personal data · warehouse address.">
+        <DCArtboard id="prof-main" label="A · Профиль · баланс + данные" width={390} height={844}>
+          <ScreenProfile/>
+        </DCArtboard>
+        <DCArtboard id="prof-topup" label="B · Пополнение баланса" width={390} height={844}>
+          <ScreenProfileTopUp/>
+        </DCArtboard>
+        <DCArtboard id="prof-cards" label="C · Способы оплаты" width={390} height={844}>
+          <ScreenPaymentMethods/>
+        </DCArtboard>
+        <DCArtboard id="prof-card-add" label="D · Добавить карту" width={390} height={844}>
+          <ScreenAddCard/>
+        </DCArtboard>
+        <DCArtboard id="prof-card-edit" label="E · Редактировать карту" width={390} height={844}>
+          <ScreenEditCard/>
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="drafts" title="Черновики" subtitle="Parked for later — precise calculator (weight/dimensions/value) as a future “advanced” mode.">
+        <DCArtboard id="calc-advanced" label="Калькулятор · точный (advanced · черновик)" width={390} height={844}>
+          <ScreenCalculator/>
+        </DCArtboard>
+      </DCSection>
+
+    </DesignCanvas>
+
+    <TweaksPanel title="Tweaks">
+      <TweakSection label="Тема">
+        <TweakColor label="Палитра" value={tw.palette} options={PALETTES}
+                    onChange={(v) => setTweak('palette', v)} />
+      </TweakSection>
+      <TweakSection label="Типографика">
+        <TweakRadio label="Шрифт" value={tw.type}
+                    options={[{value:'jakarta',label:'Jakarta'},{value:'grotesk',label:'Grotesk'},{value:'rounded',label:'Rounded'}]}
+                    onChange={(v) => setTweak('type', v)} />
+      </TweakSection>
+      <TweakSection label="Глубина">
+        <TweakRadio label="Тени" value={tw.depth}
+                    options={[{value:'flat',label:'Flat'},{value:'soft',label:'Soft'},{value:'lifted',label:'Lifted'}]}
+                    onChange={(v) => setTweak('depth', v)} />
+      </TweakSection>
+    </TweaksPanel>
+    </React.Fragment>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

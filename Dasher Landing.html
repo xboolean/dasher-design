@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dasher — доставка покупок из-за рубежа</title>
+<meta name="description" content="Dasher выкупает, консолидирует и доставляет ваши заказы из зарубежных магазинов. Честный расчёт стоимости, цены ниже рынка, ИИ-функции в приложении.">
+<meta property="og:title" content="Dasher — доставка покупок из-за рубежа">
+<meta property="og:description" content="Честный расчёт стоимости доставки, цены ниже рынка и удобное приложение с ИИ.">
+<meta property="og:type" content="website">
+<!-- TODO: favicon -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue700:#1d3da8; --blue600:#2453dc; --blue500:#2563eb; --blue400:#3b82f6;
+  --blue300:#60a5fa; --blue100:#dbeafe; --blue50:#eef4ff; --cyan:#38bdf8;
+  --ink:#0b1330; --ink2:#1f2a4d; --body:#3b466b; --muted:#6b7592; --mutedSoft:#9aa3bf;
+  --hairline:#e6e9f2; --fieldBg:#f3f5fb; --cardBg:#ffffff; --pageBg:#f1f3f9; --pageWarm:#f6f7fb;
+  --orange:#f97316; --beak:#f59e0b;
+  --heroGrad:linear-gradient(155deg,#15268f 0%,#2453dc 38%,#2f7df3 70%,#4cb8ff 100%);
+  --heroGradSoft:linear-gradient(160deg,#2453dc 0%,#3b82f6 50%,#5cc1ff 100%);
+  --resultGrad:linear-gradient(135deg,#1d3da8 0%,#2563eb 50%,#38bdf8 100%);
+  --shadowSoft:0 6px 18px -6px rgba(15,31,71,.10),0 2px 4px -2px rgba(15,31,71,.06);
+  --shadowFloat:0 14px 32px -12px rgba(15,31,71,.18),0 4px 10px -4px rgba(15,31,71,.08);
+  --shadowCard:0 8px 24px -10px rgba(15,31,71,.10),0 2px 6px -2px rgba(15,31,71,.04);
+  --shadowHero:0 22px 48px -16px rgba(37,99,235,.45);
+  --font:"Plus Jakarta Sans","Inter",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--pageBg);color:var(--body);font-size:18px;line-height:1.6;overflow-x:hidden}
+a{color:var(--blue600);text-decoration:none}
+a:hover{color:var(--blue700)}
+h1,h2,h3{color:var(--ink);letter-spacing:-0.02em;text-wrap:balance}
+img{display:block;max-width:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.pill-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 30px;border-radius:999px;font-family:var(--font);font-size:16.5px;font-weight:700;cursor:pointer;border:none;transition:transform .18s ease,box-shadow .18s ease;white-space:nowrap}
+.pill-btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--blue600);color:#fff;box-shadow:var(--shadowFloat)}
+.btn-primary:hover{color:#fff}
+.btn-secondary{background:#fff;color:var(--blue600);border:1px solid var(--hairline);box-shadow:var(--shadowSoft)}
+.btn-white{background:#fff;color:var(--blue700);box-shadow:var(--shadowFloat)}
+.btn-white:hover{color:var(--blue700)}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.55)}
+.btn-ghost:hover{color:#fff;background:rgba(255,255,255,.2)}
+
+/* ---------- header ---------- */
+.site-header{position:fixed;top:16px;left:0;right:0;z-index:50}
+.header-pill{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff;border-radius:28px;box-shadow:var(--shadowSoft);padding:10px 12px 10px 22px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;color:var(--ink);letter-spacing:-0.02em}
+.logo-mark{width:34px;height:34px;border-radius:12px;background:var(--resultGrad);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;font-weight:800}
+.header-nav{display:flex;align-items:center;gap:28px}
+.header-nav a{color:var(--body);font-weight:600;font-size:15.5px}
+.header-nav a:hover{color:var(--blue600)}
+.header-cta{height:46px;padding:0 24px;font-size:15.5px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;background:var(--heroGrad);color:#fff;padding:150px 0 96px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;position:relative}
+.hero h1{color:#fff;font-size:clamp(34px,4.6vw,64px);font-weight:800;line-height:1.08;margin-bottom:22px}
+.hero .sub{font-size:clamp(17px,1.5vw,20px);color:rgba(255,255,255,.88);max-width:520px;margin-bottom:34px}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap}
+.hero-visual{position:relative;display:flex;justify-content:center;align-items:flex-end;min-height:480px}
+.phone{width:300px;background:#fff;border-radius:40px;box-shadow:var(--shadowHero);padding:12px;position:relative;z-index:2}
+.phone-screen{border-radius:30px;overflow:hidden;background:var(--pageWarm);aspect-ratio:390/720;display:flex;align-items:center;justify-content:center}
+/* TODO: заменить placeholder на реальный скриншот главного экрана приложения */
+.shot-placeholder{width:100%;height:100%;background:repeating-linear-gradient(45deg,var(--fieldBg),var(--fieldBg) 12px,#e9edf7 12px,#e9edf7 24px);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+.shot-placeholder span{font-family:var(--mono);font-size:12px;color:var(--muted);background:#fff;border-radius:999px;padding:8px 14px;box-shadow:var(--shadowSoft)}
+.hero-penguin{position:absolute;left:-10px;bottom:-8px;width:190px;z-index:3;filter:drop-shadow(0 16px 24px rgba(11,19,48,.28))}
+.hero-badge{position:absolute;right:2%;top:12%;z-index:3;background:#fff;color:var(--ink);border-radius:999px;padding:10px 18px;font-weight:700;font-size:14.5px;box-shadow:var(--shadowFloat);display:flex;align-items:center;gap:8px}
+.hero-badge .dot{width:9px;height:9px;border-radius:50%;background:var(--cyan)}
+
+/* ---------- sections ---------- */
+section{padding:96px 0;position:relative}
+.eyebrow{display:inline-flex;align-items:center;background:var(--blue50);color:var(--blue700);border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:18px}
+.section-title{font-size:clamp(30px,3.2vw,44px);font-weight:800;line-height:1.15;margin-bottom:14px}
+.section-sub{font-size:18px;color:var(--muted);max-width:620px}
+.section-head{margin-bottom:52px}
+
+/* advantages */
+.adv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.adv-card{background:var(--cardBg);border-radius:26px;box-shadow:var(--shadowCard);padding:32px 28px}
+.adv-icon{width:56px;height:56px;border-radius:999px;background:var(--blue50);display:flex;align-items:center;justify-content:center;margin-bottom:22px}
+.adv-icon svg{width:26px;height:26px;stroke:var(--blue600);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.adv-card h3{font-size:21px;font-weight:700;margin-bottom:10px}
+.adv-card p{font-size:16px;color:var(--body)}
+.adv-note{font-family:var(--mono);font-size:13px;color:var(--blue600);background:var(--blue50);border-radius:999px;padding:6px 14px;display:inline-block;margin-top:16px}
+
+/* steps */
+#how{background:var(--pageWarm)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;position:relative}
+.step{background:#fff;border-radius:26px;box-shadow:var(--shadowCard);padding:28px 24px;position:relative;z-index:2}
+.step-num{width:44px;height:44px;border-radius:999px;background:var(--resultGrad);color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;box-shadow:0 8px 18px -6px rgba(37,99,235,.5)}
+.step h3{font-size:18.5px;font-weight:700;margin-bottom:8px}
+.step p{font-size:15.5px;color:var(--body)}
+
+/* AI band */
+.ai-band{background:var(--heroGradSoft);color:#fff;border-radius:0}
+.ai-band .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.ai-band h2{color:#fff;font-size:clamp(28px,3vw,42px);font-weight:800;line-height:1.15;margin-bottom:16px}
+.ai-band p{color:rgba(255,255,255,.88);font-size:18px;margin-bottom:14px}
+.ai-list{list-style:none;margin:22px 0 32px;display:grid;gap:12px}
+.ai-list li{display:flex;gap:12px;align-items:flex-start;font-size:16.5px;color:rgba(255,255,255,.92)}
+.ai-list .tick{flex:none;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;margin-top:2px}
+.ai-list .tick svg{width:13px;height:13px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.ai-visual{display:flex;justify-content:center;align-items:center;gap:0;position:relative}
+.ai-visual .phone{width:270px;box-shadow:0 22px 48px -16px rgba(11,19,48,.45)}
+.ai-penguin{width:200px;margin-left:-40px;position:relative;z-index:3;filter:drop-shadow(0 16px 24px rgba(11,19,48,.3))}
+
+/* tariffs teaser */
+.tariff-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.tariff-card{background:#fff;border-radius:26px;box-shadow:var(--shadowCard);padding:30px 28px;display:flex;flex-direction:column;gap:8px}
+.tariff-card .t-icon{width:48px;height:48px;margin-bottom:8px}
+.tariff-card h3{font-size:19px;font-weight:700}
+.tariff-card .t-price{font-family:var(--mono);font-size:14px;color:var(--blue600);background:var(--blue50);border-radius:999px;padding:6px 14px;align-self:flex-start;margin-top:10px}
+.tariff-card p{font-size:15.5px}
+
+/* FAQ */
+#faq{background:var(--pageWarm)}
+.faq-list{max-width:760px;display:grid;gap:14px}
+details{background:#fff;border-radius:22px;box-shadow:var(--shadowCard);overflow:hidden}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 26px;font-weight:700;font-size:17px;color:var(--ink)}
+summary::-webkit-details-marker{display:none}
+summary .chev{flex:none;width:30px;height:30px;border-radius:50%;background:var(--blue50);display:flex;align-items:center;justify-content:center;transition:transform .25s ease}
+summary .chev svg{width:14px;height:14px;stroke:var(--blue600);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+details[open] summary .chev{transform:rotate(180deg)}
+details .faq-body{padding:0 26px 24px;font-size:16px;color:var(--body)}
+
+/* final CTA */
+.final-cta{background:var(--resultGrad);border-radius:32px;box-shadow:var(--shadowHero);padding:64px 48px;text-align:center;color:#fff;position:relative;overflow:hidden}
+.final-cta h2{color:#fff;font-size:clamp(28px,3vw,42px);font-weight:800;margin-bottom:14px}
+.final-cta p{color:rgba(255,255,255,.85);font-size:18px;margin-bottom:32px}
+
+/* footer */
+footer{background:var(--ink);color:var(--mutedSoft);padding:56px 0 40px;margin-top:96px}
+.footer-grid{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap;margin-bottom:40px}
+.footer-grid .logo{color:#fff}
+.footer-nav{display:flex;gap:26px;flex-wrap:wrap;align-items:center}
+footer a{color:var(--mutedSoft);font-size:15px}
+footer a:hover{color:#fff}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.12);padding-top:24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px}
+
+/* glowing path */
+#glowPath{position:absolute;top:0;left:0;width:100%;pointer-events:none;z-index:1}
+main{position:relative}
+.above-path{position:relative;z-index:2}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .5s ease,transform .5s ease}
+.reveal.in{opacity:1;transform:none}
+
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none;transition:none}
+  #glowPath{display:none}
+  .pill-btn:hover{transform:none}
+}
+@media (max-width: 960px){
+  .hero .wrap,.ai-band .wrap{grid-template-columns:1fr}
+  .hero{padding:130px 0 72px}
+  .hero-visual{min-height:0;margin-top:12px}
+  .adv-grid,.steps,.tariff-strip{grid-template-columns:1fr}
+  .header-nav{display:none}
+  section{padding:72px 0}
+}
+@media (max-width: 767px){
+  #glowPath{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <div class="header-pill">
+      <a class="logo" href="#top" aria-label="Dasher — на главную"><span class="logo-mark">D</span>Dasher</a>
+      <nav class="header-nav" aria-label="Разделы">
+        <a href="#advantages">Возможности</a>
+        <a href="#how">Как это работает</a>
+        <a href="#tariffs">Тарифы</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <!-- TODO: указать реальный URL веб-приложения -->
+      <a class="pill-btn btn-primary header-cta" href="index.html" id="appLinkHeader">Открыть приложение</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <svg id="glowPath" aria-hidden="true"></svg>
+
+  <section class="hero" id="hero">
+    <div class="wrap">
+      <div>
+        <h1>Доставка покупок из&#8209;за рубежа — просто и&nbsp;честно</h1>
+        <p class="sub">Dasher выкупает, консолидирует и доставляет ваши заказы из зарубежных магазинов. Честный расчёт стоимости ещё до оформления — без скрытых комиссий.</p>
+        <div class="hero-ctas">
+          <a class="pill-btn btn-white" href="index.html">Открыть приложение</a>
+          <a class="pill-btn btn-ghost" href="#advantages">Рассчитать доставку</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-badge"><span class="dot"></span>Посылка уже в пути</div>
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="shot-placeholder"><span><!-- TODO: скриншот главного экрана -->скриншот приложения</span></div>
+          </div>
+        </div>
+        <img class="hero-penguin" src="assets/penguin-waving.svg" alt="Пингвин Dasher машет крылом" width="306" height="391">
+      </div>
+    </div>
+  </section>
+
+  <section id="advantages" class="above-path">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Почему Dasher</span>
+        <h2 class="section-title">Выгоднее, честнее и&nbsp;умнее конкурентов</h2>
+        <p class="section-sub">Мы сделали доставку прозрачной: вы всегда знаете, за что платите и где ваша посылка.</p>
+      </div>
+      <div class="adv-grid">
+        <div class="adv-card reveal">
+          <div class="adv-icon"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"></rect><path d="M8 7h8M8 11h8M8 15h4"></path></svg></div>
+          <h3>Честный расчёт стоимости доставки</h3>
+          <p>Точная цена по весу и габаритам ещё до оплаты. Никаких скрытых сборов и «доплат на месте» — калькулятор в приложении покажет итоговую сумму сразу.</p>
+          <span class="adv-note">0 скрытых комиссий</span>
+        </div>
+        <div class="adv-card reveal">
+          <div class="adv-icon"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"></path><path d="M21 7v6h-6"></path></svg></div>
+          <h3>Цены ниже рынка</h3>
+          <p>Наши тарифы дешевле, чем у крупных посредников: консолидация посылок и прямые маршруты позволяют экономить на каждой отправке.</p>
+          <!-- TODO: подставить реальные цифры экономии -->
+          <span class="adv-note">экономия до N% за кг</span>
+        </div>
+        <div class="adv-card reveal">
+          <div class="adv-icon"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"></path><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"></path></svg></div>
+          <h3>Удобное приложение с&nbsp;ИИ-функциями</h3>
+          <p>ИИ сам распознаёт заказ по ссылке или скриншоту и заполняет данные за вас. Фото товара достаточно, чтобы Dasher понял, что вы отправляете.</p>
+          <span class="adv-note">заказ за 30 секунд</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Как это работает</span>
+        <h2 class="section-title">Четыре шага до вашей двери</h2>
+      </div>
+      <div class="steps">
+        <div class="step reveal" data-path-anchor>
+          <div class="step-num">1</div>
+          <h3>Добавьте заказ</h3>
+          <p>Вставьте ссылку или скриншот — ИИ распознает товар, цену и магазин автоматически.</p>
+        </div>
+        <div class="step reveal" data-path-anchor>
+          <div class="step-num">2</div>
+          <h3>Мы выкупаем</h3>
+          <p>Dasher оплачивает заказ и получает его на наш зарубежный склад.</p>
+        </div>
+        <div class="step reveal" data-path-anchor>
+          <div class="step-num">3</div>
+          <h3>Консолидация</h3>
+          <p>Объединяем несколько покупок в одну посылку — вы платите за доставку один раз.</p>
+        </div>
+        <div class="step reveal" data-path-anchor>
+          <div class="step-num">4</div>
+          <h3>Доставка и трекинг</h3>
+          <p>Следите за посылкой на каждом этапе — от склада до вручения.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ai-band" id="ai">
+    <div class="wrap">
+      <div class="reveal">
+        <span class="eyebrow" style="background:rgba(255,255,255,.16);color:#fff">ИИ внутри</span>
+        <h2>ИИ, который делает всё за вас</h2>
+        <p>Забудьте про длинные формы. Просто покажите Dasher, что вы купили.</p>
+        <ul class="ai-list">
+          <li><span class="tick"><svg viewBox="0 0 24 24"><path d="M4 12l5 5 11-11"></path></svg></span>Распознавание заказа по ссылке на магазин</li>
+          <li><span class="tick"><svg viewBox="0 0 24 24"><path d="M4 12l5 5 11-11"></path></svg></span>Парсинг скриншота корзины — данные заполняются сами</li>
+          <li><span class="tick"><svg viewBox="0 0 24 24"><path d="M4 12l5 5 11-11"></path></svg></span>Определение товара по фотографии</li>
+        </ul>
+        <a class="pill-btn btn-white" href="index.html">Попробовать в приложении</a>
+      </div>
+      <div class="ai-visual reveal">
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="shot-placeholder"><span><!-- TODO: скриншот экрана ИИ-парсера -->скриншот ИИ-парсера</span></div>
+          </div>
+        </div>
+        <img class="ai-penguin" src="assets/penguin-photo.svg" alt="Пингвин Dasher фотографирует товар" width="319" height="405">
+      </div>
+    </div>
+  </section>
+
+  <section id="tariffs" class="above-path">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Тарифы</span>
+        <h2 class="section-title">Выберите скорость — цена всегда честная</h2>
+        <p class="section-sub">Точный расчёт по весу и габаритам доступен в калькуляторе приложения.</p>
+      </div>
+      <div class="tariff-strip">
+        <div class="tariff-card reveal">
+          <img class="t-icon" src="assets/plane.svg" alt="" width="48" height="48">
+          <h3>Авиа</h3>
+          <p>Самый быстрый способ — для срочных и лёгких посылок.</p>
+          <!-- TODO: реальные сроки и цены тарифов -->
+          <span class="t-price">от N ₽/кг · N–N дней</span>
+        </div>
+        <div class="tariff-card reveal">
+          <img class="t-icon" src="assets/train.svg" alt="" width="48" height="48">
+          <h3>Наземный</h3>
+          <p>Баланс цены и скорости — оптимален для большинства заказов.</p>
+          <span class="t-price">от N ₽/кг · N–N дней</span>
+        </div>
+        <div class="tariff-card reveal">
+          <img class="t-icon" src="assets/combine_parcel.svg" alt="" width="48" height="48">
+          <h3>Консолидация</h3>
+          <p>Объединяйте покупки из разных магазинов в одну посылку и экономьте.</p>
+          <span class="t-price">объединение — бесплатно</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">FAQ</span>
+        <h2 class="section-title">Частые вопросы</h2>
+      </div>
+      <div class="faq-list">
+        <!-- TODO: заменить ответы на актуальные данные сервиса -->
+        <details class="reveal">
+          <summary>Из каких стран вы доставляете?<span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></span></summary>
+          <div class="faq-body">Список стран и складов уточняется в приложении. <!-- TODO: перечислить страны --></div>
+        </details>
+        <details class="reveal">
+          <summary>Как рассчитывается стоимость доставки?<span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></span></summary>
+          <div class="faq-body">По фактическому весу и габаритам посылки. Калькулятор в приложении показывает итоговую цену до оплаты — без скрытых сборов.</div>
+        </details>
+        <details class="reveal">
+          <summary>Что такое консолидация и сколько она стоит?<span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></span></summary>
+          <div class="faq-body">Мы объединяем несколько ваших покупок в одну посылку на складе, чтобы вы платили за доставку один раз. <!-- TODO: условия и стоимость --></div>
+        </details>
+        <details class="reveal">
+          <summary>Как отследить посылку?<span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></span></summary>
+          <div class="faq-body">В приложении: статусы обновляются на каждом этапе — выкуп, склад, отправка, таможня, доставка.</div>
+        </details>
+        <details class="reveal">
+          <summary>Какие товары нельзя пересылать?<span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></span></summary>
+          <div class="faq-body">Действуют стандартные таможенные ограничения. <!-- TODO: ссылка на список запрещённых товаров --></div>
+        </details>
+        <details class="reveal">
+          <summary>Что делать, если посылка потерялась или повреждена?<span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></span></summary>
+          <div class="faq-body">Напишите в поддержку прямо из приложения — разберёмся и компенсируем. <!-- TODO: условия компенсации --></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="cta" class="above-path" style="padding-bottom:0">
+    <div class="wrap">
+      <div class="final-cta reveal" data-path-anchor>
+        <h2>Начните экономить на доставке уже сегодня</h2>
+        <p>Регистрация занимает минуту, расчёт стоимости — ещё меньше.</p>
+        <a class="pill-btn btn-white" href="index.html">Открыть приложение</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <a class="logo" href="#top"><span class="logo-mark">D</span>Dasher</a>
+      <nav class="footer-nav" aria-label="Разделы (футер)">
+        <a href="#advantages">Возможности</a>
+        <a href="#how">Как это работает</a>
+        <a href="#tariffs">Тарифы</a>
+        <a href="#faq">FAQ</a>
+        <a href="index.html">Приложение</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Dasher</span>
+      <!-- TODO: реальный e-mail поддержки -->
+      <a href="mailto:support@dasher.app">support@dasher.app</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- reveal on scroll ---------- */
+  if (!reduced && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
+  }
+
+  /* ---------- glowing scroll path with fading tail ---------- */
+  var svg = document.getElementById('glowPath');
+  if (reduced || window.innerWidth < 768) return;
+
+  var pathEl, glowEl, headEl, totalLen = 0;
+
+  function buildPath(){
+    var main = document.querySelector('main');
+    var W = main.clientWidth;
+    var H = main.scrollHeight;
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.style.height = H + 'px';
+
+    // waypoints: weave between sections, pass near step cards & final CTA
+    var pts = [];
+    var mainTop = main.getBoundingClientRect().top + window.scrollY;
+    function yOf(el){ var r = el.getBoundingClientRect(); return r.top + window.scrollY - mainTop + r.height/2; }
+    var hero = document.getElementById('hero');
+    var adv = document.getElementById('advantages');
+    var ai = document.getElementById('ai');
+    var tariffs = document.getElementById('tariffs');
+    var faq = document.getElementById('faq');
+    var anchors = document.querySelectorAll('[data-path-anchor]');
+
+    pts.push([W*0.5, 0]);
+    if (hero) pts.push([W*0.72, yOf(hero) + hero.offsetHeight*0.28]);
+    if (adv)  pts.push([W*0.16, yOf(adv)]);
+    anchors.forEach(function(a, i){
+      if (i < anchors.length - 1) { // step cards
+        var r = a.getBoundingClientRect();
+        pts.push([r.left + window.scrollX + r.width/2, r.top + window.scrollY - mainTop + 30]);
+      }
+    });
+    if (ai)      pts.push([W*0.82, yOf(ai)]);
+    if (tariffs) pts.push([W*0.14, yOf(tariffs)]);
+    if (faq)     pts.push([W*0.86, yOf(faq)]);
+    var last = anchors[anchors.length - 1];
+    if (last) { var lr = last.getBoundingClientRect(); pts.push([W*0.5, lr.top + window.scrollY - mainTop + lr.height/2]); }
+    pts.push([W*0.5, H]);
+
+    // smooth catmull-rom-ish curve through points
+    var d = 'M ' + pts[0][0] + ' ' + pts[0][1];
+    for (var i = 1; i < pts.length; i++) {
+      var p0 = pts[i-1], p1 = pts[i];
+      var midY = (p0[1] + p1[1]) / 2;
+      d += ' C ' + p0[0] + ' ' + midY + ', ' + p1[0] + ' ' + midY + ', ' + p1[0] + ' ' + p1[1];
+    }
+
+    svg.innerHTML =
+      '<defs>' +
+        '<linearGradient id="pathGrad" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#1d3da8"/>' +
+          '<stop offset="0.5" stop-color="#2563eb"/>' +
+          '<stop offset="1" stop-color="#38bdf8"/>' +
+        '</linearGradient>' +
+        '<filter id="pathGlow" x="-50%" y="-50%" width="200%" height="200%">' +
+          '<feGaussianBlur stdDeviation="6" result="b"/>' +
+          '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>' +
+        '</filter>' +
+      '</defs>' +
+      '<path id="glowStroke" d="' + d + '" fill="none" stroke="url(#pathGrad)" stroke-width="10" stroke-linecap="round" opacity="0.5" filter="url(#pathGlow)"/>' +
+      '<path id="mainStroke" d="' + d + '" fill="none" stroke="url(#pathGrad)" stroke-width="4" stroke-linecap="round"/>' +
+      '<circle id="pathHead" r="7" fill="#38bdf8" filter="url(#pathGlow)"/>';
+
+    pathEl = svg.querySelector('#mainStroke');
+    glowEl = svg.querySelector('#glowStroke');
+    headEl = svg.querySelector('#pathHead');
+    totalLen = pathEl.getTotalLength();
+    var TAIL = Math.min(1400, totalLen * 0.35); // visible comet tail length
+    [pathEl, glowEl].forEach(function(p){
+      p.style.strokeDasharray = TAIL + ' ' + totalLen;
+      p.style.strokeDashoffset = totalLen;
+    });
+    svg.dataset.tail = TAIL;
+    update();
+  }
+
+  var ticking = false;
+  function update(){
+    ticking = false;
+    if (!pathEl) return;
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - window.innerHeight;
+    var progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    var TAIL = parseFloat(svg.dataset.tail);
+    var head = progress * totalLen;
+    // dash: [TAIL visible, rest gap]; offset so the visible segment ENDS at head
+    var offset = totalLen - head + TAIL * (1 - progress) * 0; // keep simple: tail trails behind head
+    var dashOffset = TAIL - head; // shifts visible window so its end sits at arc-length "head"
+    pathEl.style.strokeDashoffset = dashOffset;
+    glowEl.style.strokeDashoffset = dashOffset;
+    var pt = pathEl.getPointAtLength(head);
+    headEl.setAttribute('cx', pt.x);
+    headEl.setAttribute('cy', pt.y);
+    headEl.style.opacity = progress > 0.005 ? 1 : 0;
+  }
+  function onScroll(){
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  var resizeT;
+  window.addEventListener('resize', function(){
+    clearTimeout(resizeT);
+    resizeT = setTimeout(buildPath, 200);
+  });
+  window.addEventListener('load', buildPath);
+  buildPath();
+})();
+</script>
+</body>
+</html>
